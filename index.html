@@ -646,6 +646,7 @@ footer {
 
 <!-- 02 WORKFLOW -->
 
+
 <section id="workflow">
 <div class="container">
 
@@ -666,17 +667,12 @@ footer {
 
     <div class="carousel">
         <div class="carousel-track" id="carouselTrack">
-
             <div class="workflow-slide">
                 <div class="empty-gallery" style="min-height:400px">
                     <span>＋</span>
-                    Upload your first process image
-                    <label class="upload-label" for="workflowUpload">
-                        + Add images
-                    </label>
+                    Process documentation coming soon.
                 </div>
             </div>
-
         </div>
     </div>
 
@@ -685,12 +681,11 @@ footer {
         <span>PROCESS DOCUMENTATION</span>
     </div>
 
-    <input type="file" id="workflowUpload" accept="image/*" multiple>
-
 </div>
 </section>
 
 <!-- 03 SELECTED WORK -->
+
 
 <section id="work">
 <div class="container">
@@ -703,12 +698,6 @@ footer {
                 A collection of thumbnails and creative projects.
             </p>
         </div>
-
-        <label class="upload-label" for="galleryUpload">
-            + Upload thumbnails
-        </label>
-
-        <input type="file" id="galleryUpload" accept="image/*" multiple>
     </div>
 
     <div class="gallery" id="gallery">
@@ -716,7 +705,7 @@ footer {
         <div class="empty-gallery">
             <span>＋</span>
             Your work goes here.
-            <p>Upload your first thumbnails to start building your gallery.</p>
+            <p>New projects coming soon.</p>
         </div>
 
     </div>
@@ -848,15 +837,37 @@ function toggleFAQ(button) {
     button.parentElement.classList.toggle('active');
 }
 
+
 // WORKFLOW CAROUSEL
 
 let currentSlide = 0;
-let workflowImages = [];
+
+// ADD YOUR WORKFLOW IMAGES HERE
+const workflowImages = [
+    // Example:
+    // { url: "images/workflow/process-01.jpg", name: "Initial concept" },
+    // { url: "images/workflow/process-02.jpg", name: "Final composition" },
+];
 
 const track = document.getElementById('carouselTrack');
 
 function renderCarousel() {
-    if (!workflowImages.length) return;
+    if (!track) return;
+
+    if (!workflowImages.length) {
+        track.innerHTML = `
+            <div class="workflow-slide">
+                <div class="empty-gallery" style="min-height:400px">
+                    <span>＋</span>
+                    Process documentation coming soon.
+                </div>
+            </div>
+        `;
+
+        currentSlide = 0;
+        updateCarousel();
+        return;
+    }
 
     track.innerHTML = '';
 
@@ -867,10 +878,13 @@ function renderCarousel() {
         const img = document.createElement('img');
         img.src = image.url;
         img.alt = image.name;
+        img.loading = 'lazy';
 
         const caption = document.createElement('div');
         caption.className = 'slide-caption';
-        caption.innerHTML = `<span>PROCESS / ${String(index + 1).padStart(2,'0')}</span>`;
+        caption.innerHTML = `
+            <span>PROCESS / ${String(index + 1).padStart(2,'0')}</span>
+        `;
 
         slide.appendChild(img);
         slide.appendChild(caption);
@@ -882,83 +896,75 @@ function renderCarousel() {
 }
 
 function updateCarousel() {
+    if (!track) return;
+
     track.style.transform = `translateX(-${currentSlide * 100}%)`;
 
-    document.getElementById('slideCounter').textContent =
-        `${String(currentSlide + 1).padStart(2,'0')} / ${String(workflowImages.length || 1).padStart(2,'0')}`;
+    const counter = document.getElementById('slideCounter');
+
+    if (counter) {
+        counter.textContent =
+            `${String(currentSlide + 1).padStart(2,'0')} / ${String(workflowImages.length || 1).padStart(2,'0')}`;
+    }
 }
 
 function moveSlide(direction) {
     if (!workflowImages.length) return;
 
-    currentSlide = (currentSlide + direction + workflowImages.length) % workflowImages.length;
+    currentSlide =
+        (currentSlide + direction + workflowImages.length) % workflowImages.length;
+
     updateCarousel();
 }
 
-document.getElementById('workflowUpload').addEventListener('change', function(e) {
-    const files = Array.from(e.target.files);
-
-    files.forEach(file => {
-        if (!file.type.startsWith('image/')) return;
-
-        workflowImages.push({
-            url: URL.createObjectURL(file),
-            name: file.name
-        });
-    });
-
-    renderCarousel();
-    this.value = '';
-});
 
 // THUMBNAIL GALLERY
 
 const gallery = document.getElementById('gallery');
 
-document.getElementById('galleryUpload').addEventListener('change', function(e) {
-    const files = Array.from(e.target.files);
+// ADD YOUR PORTFOLIO IMAGES HERE
+const galleryImages = [
+    // Example:
+    // "images/portfolio/thumbnail-01.jpg",
+    // "images/portfolio/thumbnail-02.jpg",
+    // "images/portfolio/thumbnail-03.jpg",
+];
 
-    const empty = gallery.querySelector('.empty-gallery');
-    if (empty) empty.remove();
+function renderGallery() {
+    if (!gallery) return;
 
-    files.forEach(file => {
-        if (!file.type.startsWith('image/')) return;
+    gallery.innerHTML = '';
 
-        const url = URL.createObjectURL(file);
+    if (!galleryImages.length) {
+        gallery.innerHTML = `
+            <div class="empty-gallery">
+                <span>＋</span>
+                Your work goes here.
+                <p>New projects coming soon.</p>
+            </div>
+        `;
+        return;
+    }
 
+    galleryImages.forEach((image, index) => {
         const item = document.createElement('div');
         item.className = 'gallery-item';
 
         const img = document.createElement('img');
-        img.src = url;
-        img.alt = file.name;
-
-        const remove = document.createElement('button');
-        remove.textContent = '×';
-        remove.title = 'Remove thumbnail';
-
-        remove.addEventListener('click', () => {
-            URL.revokeObjectURL(url);
-            item.remove();
-
-            if (!gallery.children.length) {
-                gallery.innerHTML = `
-                    <div class="empty-gallery">
-                        <span>＋</span>
-                        Your work goes here.
-                        <p>Upload your first thumbnails to start building your gallery.</p>
-                    </div>
-                `;
-            }
-        });
+        img.src = image;
+        img.alt = `Portfolio thumbnail ${index + 1}`;
+        img.loading = 'lazy';
 
         item.appendChild(img);
-        item.appendChild(remove);
         gallery.appendChild(item);
     });
+}
 
-    this.value = '';
-});
+
+// INITIALIZE GALLERIES
+
+renderCarousel();
+renderGallery();
 
 </script>
 
